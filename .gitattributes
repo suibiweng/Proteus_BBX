@@ -1,0 +1,4 @@
+*.mov filter=lfs diff=lfs merge=lfs -text
+*.qtm filter=lfs diff=lfs merge=lfs -text
+Assets/StreamingAssets/proteus-hands1.mov filter=lfs diff=lfs merge=lfs -text
+Assets/Qualisys/DemoGazeQtm.qtm filter=lfs diff=lfs merge=lfs -text
