@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d63c6f3f2c0ff88429c56b306e07b3af, type: 3}
+  m_Name: RMExporterResourceObject
+  m_EditorClassIdentifier: 
+  <ShaderTemplate>k__BackingField: {fileID: 4900000, guid: 1bad9cea7756d444baade31947d848fc, type: 3}
+  <RMLib_Common>k__BackingField: {fileID: 10900000, guid: 8217d1aaa3403f945b805a6b211bbed0, type: 3}
+  <RMLib_Input>k__BackingField: {fileID: 10900000, guid: 11f5b9aff596e654882fa32cbd869821, type: 3}
+  <RMLib_RayHit>k__BackingField: {fileID: 10900000, guid: 1a9d1c2139401ad468dbc70814554bad, type: 3}
+  <RMLib_RenderBase>k__BackingField: {fileID: 10900000, guid: 35ba4e89719f55546bb04bcf78c5330c, type: 3}

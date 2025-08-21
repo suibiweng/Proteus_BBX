@@ -1,0 +1,51 @@
+// Volume Fractal - iterates through all the tex3D pixels and writes a voxel value to the red channel based on the fractal formula.
+// Written by Matej Vanco, August 2024.
+
+#pragma kernel VolumeFractal
+
+uniform float Time;                     // Running time
+uniform float Smoothness;               // Fractal-voxel point smoothness
+uniform float RebuildIntens;            // Fractal rebuild-total intensity
+uniform float RebuildNoiseIntens;       // Fractal hash-noise rebuild intensity
+uniform float FractalScale;             // Fractal params...
+uniform float FractalProgression;
+uniform float FractalSpread;
+uniform float3 FractalCenter;           
+uniform uint TexRes;                    // 3D Texture resolution (min & max possible scenarios: 8-512)
+RWTexture3D<float4> Tex3DInputOutput;   // RW 3D Texture pixels (min & max possible scenarios: 512-134217728)
+
+float HASH1(float3 p)
+{
+    p = float3(sin(p.x * Time * 1.0) * 64, cos(p.y * Time * 1.0) * 32, cos(p.z * Time) * 43);
+    return (frac(sin(p.x * 4987.46) * 1458.549)
+        + frac(cos(p.y * 5879.45) * 21689.12)
+        + frac(sin(p.z * 12456.32) * 8645.464));
+}
+
+[numthreads(8,8,8)]
+void VolumeFractal(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= TexRes || id.y >= TexRes || id.z >= TexRes)
+        return;
+
+    float4 col = Tex3DInputOutput[id.xyz];
+
+    float result;
+    float sc = 1.0;
+    float3 p = (float3)id.xyz - FractalCenter;
+    p *= FractalScale;
+    for (int i = 0; i < 8; i++)
+    {
+        p = -1.0 + 2.0 * frac(0.5 * p + 0.5);
+        float r2 = dot(p, p);
+        float k = FractalProgression / r2;
+        p *= k;
+        p.x *= FractalSpread;
+        sc *= k;
+    }
+
+    result = (0.25 * abs(p.y) / sc) / FractalScale;
+
+    float smh = smoothstep(0.0, Smoothness, 1 - result);
+    Tex3DInputOutput[id.xyz] = float4(saturate(col.r + (smh * (smh + HASH1(p) * RebuildNoiseIntens) * RebuildIntens)), col.g, col.b, 1);
+}

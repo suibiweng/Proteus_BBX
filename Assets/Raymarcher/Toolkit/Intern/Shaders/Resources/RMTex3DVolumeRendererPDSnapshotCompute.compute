@@ -1,0 +1,22 @@
+// Perspective-Driven Volume Renderer Snapshot - iterates through all the tex3D pixels and writes a voxel-point pixel value to the red channel of RT in range 0-1.
+// Written by Matej Vanco, July 2024.
+
+#pragma kernel VolumeRendererPDSnapshot
+
+Texture2D<float4> TexTopInput;  // Top Texture Input
+Texture2D<float4> TexFwdInput;  // Forward Texture Input
+Texture2D<float4> TexRigInput;  // Right Texture Input
+uniform uint TexRes;            // 3D Texture resolution (8-512)
+RWTexture3D<float4> Tex3DInput; // RW 3D Texture pixels (512-134217728)
+
+[numthreads(8,8,8)]
+void VolumeRendererPDSnapshot(uint3 id : SV_DispatchThreadID)
+{
+    if(id.x >= TexRes || id.y >= TexRes || id.z >= TexRes)
+        return;
+    float volTexT = TexTopInput[id.xz].r;
+    float volTexF = TexFwdInput[id.xy].r;
+    float volTexR = TexRigInput[id.zy].r;
+    float4 col = Tex3DInput[id.xyz];
+    Tex3DInput[id.xyz] = float4(saturate(col.r + saturate(volTexT * volTexF * volTexR)), col.g, col.b, 1);
+}

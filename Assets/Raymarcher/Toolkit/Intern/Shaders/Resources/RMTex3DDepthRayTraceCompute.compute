@@ -1,0 +1,50 @@
+// Depth Ray Trace - returns a volume-space position of the raytraced ray.
+// Depth Sample Pixel - returns three values of red channel (sdf pixel intensity 0-1), green channel (material value 0-1) and blue channel (extra value 0-1).
+// Written by Matej Vanco, January 2024.
+
+#pragma kernel DepthRayTrace
+#pragma kernel DepthSamplePixel
+
+uniform float3 RayStart;            // Volume-space ray start
+uniform float3 RayEnd;              // Volume-space ray end
+uniform int Iterations;             // Ray step iterations (8-256)
+uniform float Threshold;            // Pixel threshold detection (0-1)
+uniform uint TexRes;                // 3D Texture resolution (min & max possible scenarios: 8-512)
+Texture3D<float4> Tex3DInput;       // RW 3D Texture pixels (min & max possible scenarios: 512-134217728)
+RWStructuredBuffer<float4> Result;  // 1-sized result; returns volume position xyz and w (1=hit,0=miss) or voxel value at 'x', voxel material at 'y' and extra channel value at 'z'
+
+bool IsInsideVolume(uint3 volumeLocalMatrixPoint)
+{
+    return volumeLocalMatrixPoint.x >= 0 && volumeLocalMatrixPoint.x <= TexRes
+        && volumeLocalMatrixPoint.y >= 0 && volumeLocalMatrixPoint.y <= TexRes
+        && volumeLocalMatrixPoint.z >= 0 && volumeLocalMatrixPoint.z <= TexRes;
+}
+
+[numthreads(1,1,1)]
+void DepthRayTrace(uint3 id : SV_DispatchThreadID)
+{
+    for (uint i = 0; i < uint(Iterations); i++)
+    {
+        float3 p = lerp(RayStart, RayEnd, (float)(i + 1) / Iterations);
+        if (!IsInsideVolume(uint3(p)))
+            continue;
+        if (Tex3DInput[uint3(p)].r > Threshold)
+        {
+            Result[0].xyz = p;
+            Result[0].w = 1;
+            return;
+        }
+    }
+}
+
+[numthreads(1,1,1)]
+void DepthSamplePixel(uint3 id : SV_DispatchThreadID)
+{
+    if (!IsInsideVolume(uint3(RayStart)))
+        return;
+
+    float4 ccolor = Tex3DInput[uint3(RayStart).xyz];
+    Result[0].x = ccolor.r;
+    Result[0].y = ccolor.g;
+    Result[0].z = ccolor.b;
+}
